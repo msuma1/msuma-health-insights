@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MSUMA HEALTH INSIGHTS</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --primary: #0A4DA2;
+      --blue: #0D6EFD;
+      --teal: #008B99;
+      --emerald: #10B981;
+      --bg: #F1F5F9;
+      --text: #0F172A;
+      --muted: #64748B;
+    }
+    * { box-sizing: border-box; font-family: "Segoe UI", system-ui, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    .hidden { display: none !important; }
+
+    /* NAVBAR */
+    header {
+      background: linear-gradient(90deg, #083370, #0A4DA2, #008B99);
+      color: #fff; position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.15);
+    }
+    .nav-wrap {
+      max-width: 1180px; margin: auto; padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .brand-title { font-size: 18px; font-weight: 800; letter-spacing: 0.4px; }
+    .brand-sub { font-size: 11px; color: #BAE6FD; }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 6px; }
+    .nav-btn {
+      background: rgba(255,255,255,0.14); color: #fff; border: none;
+      padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .nav-btn:hover, .nav-btn.active { background: #FFC107; color: #083370; }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(135deg, #007A8C 0%, #0A4DA2 100%);
+      color: #fff; padding: 38px 18px; text-align: center;
+    }
+    .hero h1 { margin: 0 0 10px; font-size: 28px; color: #FFC107; }
+    .hero p { margin: 0 auto 20px; max-width: 720px; color: #E2E8F0; font-size: 15px; line-height: 1.5; }
+    .hero-search {
+      max-width: 600px; margin: auto; display: flex; gap: 8px;
+      background: #fff; padding: 6px; border-radius: 12px;
+    }
+    .hero-search input { border: none; flex: 1; padding: 10px; font-size: 14px; outline: none; }
+
+    /* CONTAINER & CARDS */
+    .container { max-width: 1180px; margin: 22px auto; padding: 0 16px 50px; }
+    .section-title { font-size: 20px; font-weight: 800; color: var(--primary); margin: 0 0 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+
+    .card {
+      background: #fff; border-radius: 14px; padding: 18px; border: 1px solid #E2E8F0;
+      box-shadow: 0 2px 10px rgba(15,23,42,0.04);
+    }
+    .course-card {
+      color: #fff; border-radius: 14px; padding: 20px; cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.1); transition: transform 0.15s;
+    }
+    .course-card:hover { transform: translateY(-3px); }
+    .course-card h3 { margin: 8px 0 4px; font-size: 18px; }
+    .course-card p { margin: 0; font-size: 13px; opacity: 0.92; }
+
+    /* FORMS & BUTTONS */
+    label { display: block; font-size: 13px; font-weight: 700; color: #334155; margin: 10px 0 4px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid #CBD5E1; border-radius: 8px;
+      font-size: 14px; background: #fff; outline: none;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { border-color: var(--blue); }
+
+    .btn {
+      border: none; border-radius: 8px; padding: 10px 15px; font-size: 14px;
+      font-weight: 700; color: #fff; cursor: pointer; display: inline-flex;
+      align-items: center; justify-content: center; gap: 6px; text-decoration: none;
+    }
+    .btn-primary { background: var(--blue); }
+    .btn-success { background: #198754; }
+    .btn-warning { background: #EA580C; }
+    .btn-danger { background: #DC3545; }
+    .btn-info { background: #0891B2; }
+    .btn-secondary { background: #64748B; }
+    .btn-sm { padding: 6px 11px; font-size: 12px; }
+    .btn-block { width: 100%; margin-top: 12px; }
+
+    .pill-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .pill-tab {
+      background: #E2E8F0; color: #1E293B; border: none; padding: 9px 14px;
+      border-radius: 999px; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .pill-tab.active { background: var(--primary); color: #fff; }
+
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; background: #DBEAFE; color: #0A4DA2;
+    }
+    .badge-green { background: #D1FAE5; color: #065F46; }
+    .badge-orange { background: #FFEDD5; color: #9A3412; }
+
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+    /* MODAL & TOAST */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 500;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      background: #fff; max-width: 680px; width: 100%; max-height: 88vh;
+      overflow-y: auto; border-radius: 16px; padding: 22px;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.25);
+    }
+    #toast {
+      position: fixed; bottom: 20px; right: 20px; background: #0F172A; color: #fff;
+      padding: 12px 18px; border-radius: 10px; font-weight: 600; z-index: 999;
+    }
+    footer {
+      text-align: center; padding: 22px 16px; color: var(--muted); font-size: 13px;
+      border-top: 1px solid #E2E8F0; background: #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-wrap">
+      <div class="brand" onclick="goPage('home')">
+        <svg width="38" height="38" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="56" fill="#10B981"/>
+          <circle cx="60" cy="60" r="46" fill="#FFFFFF"/>
+          <path d="M60 22 L90 34 L90 62 C90 80 77 92 60 98 C43 92 30 80 30 62 L30 34 Z" fill="#0D6EFD"/>
+          <path d="M53 41 H67 V53 H79 V67 H67 V79 H53 V67 H41 V53 H53 Z" fill="#FFFFFF"/>
+        </svg>
+        <div>
+          <div class="brand-title">MSUMA HEALTH INSIGHTS</div>
+          <div class="brand-sub">Dawa, Kozi za Afya &amp; Elimu ya Kitabibu</div>
+        </div>
+      </div>
+      <div class="nav-links">
+        <button class="nav-btn active" id="nav-home" onclick="goPage('home')">Nyumbani</button>
+        <button class="nav-btn" id="nav-drugs" onclick="goPage('drugs')">Dawa</button>
+        <button class="nav-btn" id="nav-courses" onclick="goPage('courses')">Kozi &amp; Pakua</button>
+        <button class="nav-btn" id="nav-articles" onclick="goPage('articles')">Makala</button>
+        <button class="nav-btn" id="nav-calc" onclick="goPage('calc')">Vikokotoo</button>
+        <button class="nav-btn" id="nav-request" onclick="goPage('request')">Omba Notes</button>
+        <button class="nav-btn" id="nav-admin" onclick="goPage('admin')">🔐 Admin</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HOME PAGE -->
+  <section id="page-home">
+    <div class="hero">
+      <h1>MSUMA HEALTH INSIGHTS</h1>
+      <p>Chanzo chako cha kuaminika cha taarifa sahihi za dawa, miongozo ya kitabibu, na mafaili ya kusomea kwa wanafunzi wa Pharmacy, Clinical Medicine, Medical Lab na Nursing.</p>
+      <div class="hero-search">
+        <input id="globalSearchInput" placeholder="Tafuta dawa, notes za kozi, au makala..." />
+        <button class="btn btn-primary" onclick="runGlobalSearch()">🔍 Tafuta</button>
+      </div>
+    </div>
+
+    <div class="container">
+      <div id="globalSearchResults" class="card hidden" style="margin-bottom:20px;"></div>
+
+      <h2 class="section-title">Chagua Kozi ya Kupakua Mafaili (Notes &amp; Past Papers)</h2>
+      <div class="grid-4" style="margin-bottom:28px;">
+        <div class="course-card" style="background:linear-gradient(135deg,#0D6EFD,#0A4DA2);" onclick="openCoursePage('Pharmacy Course')">
+          <div style="font-size:30px;">💊</div>
+          <h3>Pharmacy Course</h3>
+          <p id="cnt-pharmacy">Mafaili: 0 | Pakua Notes &amp; SOPs</p>
+        </div>
+        <div class="course-card" style="background:linear-gradient(135deg,#10B981,#047857);" onclick="openCoursePage('Clinical Medicine Course')">
+          <div style="font-size:30px;">🩺</div>
+          <h3>Clinical Medicine Course</h3>
+          <p id="cnt-clinical">Mafaili: 0 | Pakua Notes &amp; Guidelines</p>
+        </div>
+        <div class="course-card" style="background:linear-gradient(135deg,#8B5CF6,#5B21B6);" onclick="openCoursePage('Medical Lab Course')">
+          <div style="font-size:30px;">🔬</div>
+          <h3>Medical Lab Course</h3>
+          <p id="cnt-lab">Mafaili: 0 | Pakua Notes &amp; Manuals</p>
+        </div>
+        <div class="course-card" style="background:linear-gradient(135deg,#F97316,#C2410C);" onclick="openCoursePage('Nursing Course')">
+          <div style="font-size:30px;">🏥</div>
+          <h3>Nursing Course</h3>
+          <p id="cnt-nursing">Mafaili: 0 | Pakua Notes &amp; Procedures</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+            <h2 class="section-title" style="margin:0;">Taarifa za Dawa</h2>
+            <button class="btn btn-primary btn-sm" onclick="goPage('drugs')">Ona Zote</button>
+          </div>
+          <div id="homeDrugsPreview"></div>
+        </div>
+        <div>
+          <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+            <h2 class="section-title" style="margin:0;">Makala Mpya za Afya</h2>
+            <button class="btn btn-info btn-sm" onclick="goPage('articles')">Ona Zote</button>
+          </div>
+          <div id="homeArticlesPreview"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DRUGS PAGE -->
+  <section id="page-drugs" class="container hidden">
+    <h2 class="section-title">Taarifa za Dawa (Drug Guide)</h2>
+    <div class="card" style="margin-bottom:16px;">
+      <div class="grid-2">
+        <input id="drugSearch" placeholder="Tafuta jina la dawa au kundi..." oninput="renderDrugs()" />
+        <select id="drugClassFilter" onchange="renderDrugs()">
+          <option value="">Makundi Yote ya Dawa</option>
+          <option value="Antibiotic">Antibiotics</option>
+          <option value="Antimalarial">Antimalarials</option>
+          <option value="Analgesic">Analgesics / Maumivu</option>
+          <option value="Antihypertensive">Presha (Antihypertensives)</option>
+          <option value="Antidiabetic">Kisukari (Antidiabetics)</option>
+        </select>
+      </div>
+    </div>
+    <div id="drugsGrid" class="grid-3"></div>
+  </section>
+
+  <!-- COURSES DOWNLOAD PAGE -->
+  <section id="page-courses" class="container hidden">
+    <h2 class="section-title">Maktaba ya Kozi za Afya (Downloads)</h2>
+    <div class="pill-tabs" id="courseTabs">
+      <button class="pill-tab active" onclick="selectCourseTab('Pharmacy Course', this)">💊 Pharmacy Course</button>
+      <button class="pill-tab" onclick="selectCourseTab('Clinical Medicine Course', this)">🩺 Clinical Medicine Course</button>
+      <button class="pill-tab" onclick="selectCourseTab('Medical Lab Course', this)">🔬 Medical Lab Course</button>
+      <button class="pill-tab" onclick="selectCourseTab('Nursing Course', this)">🏥 Nursing Course</button>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <div class="grid-2">
+        <input id="courseSearch" placeholder="Tafuta jina la somo, moduli au faili..." oninput="renderCourses()" />
+        <select id="courseLevelFilter" onchange="renderCourses()">
+          <option value="">Ngazi Zote</option>
+          <option value="Certificate / NTA 4">Certificate / NTA 4</option>
+          <option value="Diploma I / NTA 5">Diploma I / NTA 5</option>
+          <option value="Diploma II / NTA 6">Diploma II / NTA 6</option>
+          <option value="Past Papers / NACTVET">Past Papers / NACTVET</option>
+          <option value="Guidelines &amp; SOPs">Guidelines &amp; SOPs</option>
+        </select>
+      </div>
+    </div>
+    <div id="coursesGrid" class="grid-3"></div>
+  </section>
+
+  <!-- ARTICLES PAGE -->
+  <section id="page-articles" class="container hidden">
+    <h2 class="section-title">Makala za Afya &amp; Elimu ya Kitabibu</h2>
+    <div class="card" style="margin-bottom:16px;">
+      <input id="articleSearch" placeholder="Tafuta makala..." oninput="renderArticles()" />
+    </div>
+    <div id="articlesGrid" class="grid-2"></div>
+  </section>
+
+  <!-- MEDICAL CALCULATORS -->
+  <section id="page-calc" class="container hidden">
+    <h2 class="section-title">Vikokotoo vya Kitabibu (Medical Calculators)</h2>
+    <div class="grid-3">
+      <div class="card">
+        <h3>1. Kikokotoo cha BMI</h3>
+        <label>Uzito (kg)</label>
+        <input id="bmiW" type="number" placeholder="Mfano: 65" />
+        <label>Urefu (cm)</label>
+        <input id="bmiH" type="number" placeholder="Mfano: 170" />
+        <button class="btn btn-primary btn-block" onclick="calcBmi()">Kokotoa BMI</button>
+        <div id="bmiRes" style="margin-top:12px; font-weight:700; color:#0A4DA2;"></div>
+      </div>
+
+      <div class="card">
+        <h3>2. Dozi ya Mtoto &amp; IV Drip</h3>
+        <label>Uzito wa Mtoto (kg)</label>
+        <input id="pedW" type="number" placeholder="Mfano: 12" />
+        <label>Dozi (mg/kg)</label>
+        <input id="pedMg" type="number" placeholder="Mfano: 15" />
+        <button class="btn btn-success btn-block" onclick="calcPed()">Kokotoa Dozi (mg)</button>
+        <div id="pedRes" style="margin-top:8px; font-weight:700; color:#198754;"></div>
+        <hr style="margin:14px 0; border:none; border-top:1px solid #E2E8F0;" />
+        <label>Kiasi cha Maji IV (ml)</label>
+        <input id="ivVol" type="number" placeholder="Mfano: 500" />
+        <label>Muda (Dakika)</label>
+        <input id="ivMin" type="number" placeholder="Mfano: 240" />
+        <label>Drop Factor (matone/ml)</label>
+        <select id="ivDrop">
+          <option value="20">20 drops/ml (Kawaida)</option>
+          <option value="15">15 drops/ml (Damu)</option>
+          <option value="60">60 drops/ml (Microdrip)</option>
+        </select>
+        <button class="btn btn-info btn-block" onclick="calcIv()">Kokotoa Matone/Dakika</button>
+        <div id="ivRes" style="margin-top:8px; font-weight:700; color:#0891B2;"></div>
+      </div>
+
+      <div class="card">
+        <h3>3. Tarehe ya Kujifungua (EDD)</h3>
+        <label>Tarehe ya Mwisho ya Hedhi (LMP)</label>
+        <input id="lmpDate" type="date" />
+        <button class="btn btn-warning btn-block" onclick="calcEdd()">Kokotoa EDD &amp; Wiki</button>
+        <div id="eddRes" style="margin-top:12px; font-weight:700; color:#EA580C;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REQUEST NOTES PAGE -->
+  <section id="page-request" class="container hidden">
+    <div class="card" style="max-width:640px; margin:auto;">
+      <h2>Omba Notes au Uliza Swali</h2>
+      <p style="color:#64748B; font-size:14px;">Kama kuna moduli, past paper, au taarifa ya dawa unayoihitaji na bado haijawekwa, tuma ombi hapa chini.</p>
+      <label>Jina Lako</label>
+      <input id="reqName" placeholder="Jina Kamili" />
+      <label>Namba ya Simu au Email</label>
+      <input id="reqContact" placeholder="Mfano: 0712345678" />
+      <label>Kozi Yako</label>
+      <select id="reqCourse">
+        <option>Pharmacy Course</option>
+        <option>Clinical Medicine Course</option>
+        <option>Medical Lab Course</option>
+        <option>Nursing Course</option>
+        <option>Mengineyo / Taarifa ya Dawa</option>
+      </select>
+      <label>Unachohitaji</label>
+      <textarea id="reqMsg" placeholder="Andika jina la somo, moduli au dawa unayohitaji..."></textarea>
+      <button class="btn btn-primary btn-block" onclick="submitRequest()">Tuma Ombi</button>
+    </div>
+  </section>
+
+  <!-- ADMIN PANEL -->
+  <section id="page-admin" class="container hidden">
+    <div id="adminLoginBox" class="card" style="max-width:440px; margin:20px auto;">
+      <h2>🔐 Admin Login</h2>
+      <p style="color:#64748B; font-size:13px;">Ingia kwa akaunti yako ya Admin kupakia mafaili ya kozi, kuongeza dawa na makala.</p>
+      <label>Email ya Admin</label>
+      <input id="admEmail" type="email" placeholder="mkamisamson@gmail.com" />
+      <label>Password</label>
+      <input id="admPass" type="password" placeholder="Password" />
+      <button class="btn btn-primary btn-block" onclick="adminLogin()">Ingia Kwenye Admin Panel</button>
+    </div>
+
+    <div id="adminPanelBox" class="hidden">
+      <div class="row" style="justify-content:space-between; margin-bottom:14px;">
+        <h2 style="margin:0; color:#0A4DA2;">Admin Panel — Msuma Health Insights</h2>
+        <button class="btn btn-danger btn-sm" onclick="adminLogout()">Toka (Logout)</button>
+      </div>
+
+      <div class="pill-tabs">
+        <button class="pill-tab active" onclick="showAdminTab('upload', this)">📁 Pakia Faili la Kozi</button>
+        <button class="pill-tab" onclick="showAdminTab('drugs', this)">💊 Ongeza / Dhibiti Dawa</button>
+        <button class="pill-tab" onclick="showAdminTab('articles', this)">📰 Ongeza Makala</button>
+        <button class="pill-tab" onclick="showAdminTab('requests', this)">📩 Maombi ya Wanafunzi</button>
+      </div>
+
+      <!-- TAB: UPLOAD COURSE FILE -->
+      <div id="admTab-upload" class="card">
+        <h3>Pakia Faili Jipya la Kozi (PDF, Word, PPT, Excel, Picha, ZIP)</h3>
+        <div class="grid-2">
+          <div>
+            <label>Chagua Kozi</label>
+            <select id="upCourse">
+              <option>Pharmacy Course</option>
+              <option>Clinical Medicine Course</option>
+              <option>Medical Lab Course</option>
+              <option>Nursing Course</option>
+            </select>
+          </div>
+          <div>
+            <label>Ngazi / Aina</label>
+            <select id="upLevel">
+              <option>Certificate / NTA 4</option>
+              <option>Diploma I / NTA 5</option>
+              <option>Diploma II / NTA 6</option>
+              <option>Past Papers / NACTVET</option>
+              <option>Guidelines &amp; SOPs</option>
+            </select>
+          </div>
+        </div>
+        <label>Kichwa cha Somo / Moduli</label>
+        <input id="upTitle" placeholder="Mfano: Pharmacology Notes - Antibiotics (NTA 5)" />
+        <label>Maelezo Mafupi</label>
+        <textarea id="upDesc" placeholder="Maelezo kuhusu hili faili..."></textarea>
+        <label>Chagua Faili Kutoka Kwenye Simu / Kompyuta</label>
+        <input id="upFile" type="file" />
+        <label>AU Weka Link ya Nje (Hiari - kama hutaki ku-upload faili)</label>
+        <input id="upExternalUrl" placeholder="https://drive.google.com/..." />
+        <button id="btnUploadCourse" class="btn btn-success btn-block" onclick="uploadCourseFile()">Pakia na Chapisha Sasa</button>
+
+        <h3 style="margin-top:24px;">Mafaili Yaliyopakiwa</h3>
+        <div id="admCoursesList"></div>
+      </div>
+
+      <!-- TAB: MANAGE DRUGS -->
+      <div id="admTab-drugs" class="card hidden">
+        <h3 id="admDrugFormTitle">Ongeza Taarifa ya Dawa Mpya</h3>
+        <div class="grid-2">
+          <div>
+            <label>Jina la Dawa (Generic Name)</label>
+            <input id="adName" placeholder="Mfano: Ceftriaxone 1g Injection" />
+          </div>
+          <div>
+            <label>Majina ya Biashara (Brands)</label>
+            <input id="adBrands" placeholder="Mfano: Rocephin, Powercef" />
+          </div>
+        </div>
+        <label>Kundi la Dawa (Class)</label>
+        <input id="adClass" placeholder="Mfano: Antibiotic (Cephalosporin)" />
+        <label>Matumizi (Indications)</label>
+        <textarea id="adUses" placeholder="Hutibu..."></textarea>
+        <label>Kipimo (Dosage)</label>
+        <textarea id="adDosage" placeholder="Watu wazima / Watoto..."></textarea>
+        <label>Madhara (Side Effects)</label>
+        <textarea id="adSide" placeholder="Madhara yanayoweza kujitokeza..."></textarea>
+        <label>Tahadhari (Warnings &amp; Contraindications)</label>
+        <textarea id="adWarn" placeholder="Tahadhari muhimu..."></textarea>
+        <div class="row" style="margin-top:12px;">
+          <button class="btn btn-success" onclick="saveAdminDrug()">Hifadhi Dawa</button>
+          <button class="btn btn-secondary" onclick="clearAdminDrugForm()">Safisha Fomu</button>
+        </div>
+
+        <h3 style="margin-top:24px;">Orodha ya Dawa</h3>
+        <div id="admDrugsList"></div>
+      </div>
+
+      <!-- TAB: ARTICLES -->
+      <div id="admTab-articles" class="card hidden">
+        <h3>Ongeza Makala Mpya ya Afya</h3>
+        <div class="grid-2">
+          <div>
+            <label>Kichwa cha Makala</label>
+            <input id="aaTitle" placeholder="Mfano: Umuhimu wa Chanjo..." />
+          </div>
+          <div>
+            <label>Kategoria</label>
+            <input id="aaCat" value="Elimu ya Afya" />
+          </div>
+        </div>
+        <label>Muhtasari</label>
+        <input id="aaSum" placeholder="Sentensi 1–2 za utangulizi" />
+        <label>Maudhui Kamili</label>
+        <textarea id="aaBody" style="min-height:140px;" placeholder="Andika makala kamili hapa..."></textarea>
+        <button class="btn btn-success btn-block" onclick="saveAdminArticle()">Chapisha Makala</button>
+
+        <h3 style="margin-top:24px;">Makala Zilizopo</h3>
+        <div id="admArticlesList"></div>
+      </div>
+
+      <!-- TAB: REQUESTS -->
+      <div id="admTab-requests" class="card hidden">
+        <h3>Maombi Kutoka kwa Wanafunzi</h3>
+        <div id="admRequestsList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL -->
+  <div id="modalBg" class="modal-bg hidden" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box">
+      <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+        <h2 id="modalTitle" style="margin:0; color:#0A4DA2;"></h2>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal()">Funga ✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+
+  <footer>
+    <b>MSUMA HEALTH INSIGHTS</b> &copy; 2026 — Elimu ya Afya, Taarifa za Dawa na Maktaba ya Wanafunzi.<br/>
+    <small>Kanusho: Taarifa za kitabibu hapa ni kwa ajili ya elimu na marejeo; fuata mwongozo wa mtaalamu wa afya kwa matibabu ya mgonjwa.</small>
+  </footer>
+
+  <script>
+    const SUPABASE_URL = 'https://giwemurhkqsryxakifvy.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_8Z-GL_OIHPaLR1jRTyNfZQ_0Z9n_i-Q';
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let drugsData = [];
+    let coursesData = [];
+    let articlesData = [];
+    let requestsData = [];
+    let activeCourseTab = 'Pharmacy Course';
+    let editingDrugId = null;
+
+    function esc(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(t._tm);
+      t._tm = setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    function goPage(page) {
+      ['home', 'drugs', 'courses', 'articles', 'calc', 'request', 'admin'].forEach(p => {
+        document.getElementById('page-' + p).classList.add('hidden');
+        document.getElementById('nav-' + p).classList.remove('active');
+      });
+      document.getElementById('page-' + page).classList.remove('hidden');
+      document.getElementById('nav-' + page).classList.add('active');
+      if (page === 'admin') checkAdminSession();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openCoursePage(courseName) {
+      goPage('courses');
+      const tabs = document.querySelectorAll('#courseTabs .pill-tab');
+      tabs.forEach(btn => {
+        btn.classList.toggle('active', btn.textContent.includes(courseName));
+      });
+      activeCourseTab = courseName;
+      renderCourses();
+    }
+
+    function selectCourseTab(courseName, btn) {
+      document.querySelectorAll('#courseTabs .pill-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeCourseTab = courseName;
+      renderCourses();
+    }
+
+    async function loadPublicData() {
+      const [dRes, cRes, aRes] = await Promise.all([
+        sb.from('health_drugs').select('*').order('name', { ascending: true }),
+        sb.from('health_courses').select('*').order('created_at', { ascending: false }),
+        sb.from('health_articles').select('*').order('created_at', { ascending: false })
+      ]);
+      drugsData = dRes.data || [];
+      coursesData = cRes.data || [];
+      articlesData = aRes.data || [];
+
+      updateCourseCounts();
+      renderHomePreviews();
+      renderDrugs();
+      renderCourses();
+      renderArticles();
+    }
+
+    function updateCourseCounts() {
+      const countOf = (name) => coursesData.filter(c => c.course === name).length;
+      document.getElementById('cnt-pharmacy').textContent = `Mafaili: ${countOf('Pharmacy Course')} | Notes & SOPs`;
+      document.getElementById('cnt-clinical').textContent = `Mafaili: ${countOf('Clinical Medicine Course')} | Notes & Guidelines`;
+      document.getElementById('cnt-lab').textContent = `Mafaili: ${countOf('Medical Lab Course')} | Notes & Manuals`;
+      document.getElementById('cnt-nursing').textContent = `Mafaili: ${countOf('Nursing Course')} | Notes & Procedures`;
+    }
+
+    function renderHomePreviews() {
+      const dp = document.getElementById('homeDrugsPreview');
+      dp.innerHTML = drugsData.slice(0, 3).map(d => `
+        <div class="card" style="margin-bottom:10px;">
+          <span class="badge">${esc(d.drug_class)}</span>
+          <h3 style="margin:6px 0 4px;">${esc(d.name)}</h3>
+          <p style="margin:0 0 8px; font-size:13px; color:#475569;">${esc(d.uses).slice(0, 110)}...</p>
+          <button class="btn btn-primary btn-sm" onclick="openDrugModal(${d.id})">Soma Maelezo Kamili</button>
+        </div>
+      `).join('') || '<div class="card">Hakuna taarifa za dawa bado.</div>';
+
+      const ap = document.getElementById('homeArticlesPreview');
+      ap.innerHTML = articlesData.slice(0, 2).map(a => `
+        <div class="card" style="margin-bottom:10px;">
+          <span class="badge badge-green">${esc(a.category)}</span>
+          <h3 style="margin:6px 0 4px;">${esc(a.title)}</h3>
+          <p style="margin:0 0 8px; font-size:13px; color:#475569;">${esc(a.summary)}</p>
+          <button class="btn btn-info btn-sm" onclick="openArticleModal(${a.id})">Soma Makala</button>
+        </div>
+      `).join('') || '<div class="card">Hakuna makala bado.</div>';
+    }
+
+    function runGlobalSearch() {
+      const q = document.getElementById('globalSearchInput').value.trim().toLowerCase();
+      const box = document.getElementById('globalSearchResults');
+      if (!q) { box.classList.add('hidden'); return; }
+
+      const md = drugsData.filter(d => d.name.toLowerCase().includes(q) || d.uses.toLowerCase().includes(q));
+      const mc = coursesData.filter(c => c.title.toLowerCase().includes(q) || c.course.toLowerCase().includes(q));
+      const ma = articlesData.filter(a => a.title.toLowerCase().includes(q) || a.summary.toLowerCase().includes(q));
+
+      let html = `<div class="row" style="justify-content:space-between;"><b>Matokeo ya "${esc(q)}"</b><button class="btn btn-secondary btn-sm" onclick="document.getElementById('globalSearchResults').classList.add('hidden')">Funga</button></div><hr style="border:none;border-top:1px solid #E2E8F0;margin:10px 0;"/>`;
+      md.forEach(d => { html += `<div style="margin:6px 0;">💊 <b>${esc(d.name)}</b> — <a href="javascript:void(0)" onclick="openDrugModal(${d.id})">Soma</a></div>`; });
+      mc.forEach(c => { html += `<div style="margin:6px 0;">📄 <b>${esc(c.title)}</b> (${esc(c.course)}) — <a href="javascript:void(0)" onclick="downloadCourseFile(${c.id})">Pakua</a></div>`; });
+      ma.forEach(a => { html += `<div style="margin:6px 0;">📰 <b>${esc(a.title)}</b> — <a href="javascript:void(0)" onclick="openArticleModal(${a.id})">Soma</a></div>`; });
+
+      if (md.length + mc.length + ma.length === 0) html += '<div style="color:#64748B;">Hakuna kilichopatikana.</div>';
+      box.innerHTML = html;
+      box.classList.remove('hidden');
+    }
+
+    // DRUGS
+    function renderDrugs() {
+      const q = document.getElementById('drugSearch').value.trim().toLowerCase();
+      const cls = document.getElementById('drugClassFilter').value.toLowerCase();
+      const list = drugsData.filter(d =>
+        (!q || d.name.toLowerCase().includes(q) || d.drug_class.toLowerCase().includes(q) || d.uses.toLowerCase().includes(q)) &&
+        (!cls || d.drug_class.toLowerCase().includes(cls))
+      );
+
+      document.getElementById('drugsGrid').innerHTML = list.map(d => `
+        <div class="card">
+          <span class="badge">${esc(d.drug_class || 'Dawa')}</span>
+          <h3 style="margin:8px 0 4px;">${esc(d.name)}</h3>
+          <div style="font-size:12px; color:#64748B; margin-bottom:8px;">Brands: ${esc(d.brands || '-')}</div>
+          <p style="font-size:13px; color:#334155; margin:0 0 12px;">${esc(d.uses).slice(0, 120)}...</p>
+          <button class="btn btn-primary btn-sm" onclick="openDrugModal(${d.id})">Soma Maelezo Kamili</button>
+        </div>
+      `).join('') || '<div class="card">Hakuna dawa iliyopatikana.</div>';
+    }
+
+    function openDrugModal(id) {
+      const d = drugsData.find(x => x.id === id);
+      if (!d) return;
+      openModal(d.name, `
+        <span class="badge">${esc(d.drug_class)}</span>
+        <p><b>Majina ya Biashara:</b> ${esc(d.brands || '-')}</p>
+        <p><b>Matumizi (Indications):</b><br/>${esc(d.uses)}</p>
+        <p><b>Kipimo (Dosage):</b><br/>${esc(d.dosage)}</p>
+        <p><b>Madhara (Side Effects):</b><br/>${esc(d.side_effects)}</p>
+        <p style="color:#B91C1C;"><b>Tahadhari (Warnings):</b><br/>${esc(d.warnings)}</p>
+        <button class="btn btn-info btn-sm" onclick="window.print()">🖨️ Print / Hifadhi PDF</button>
+      `);
+    }
+
+    // COURSES
+    function renderCourses() {
+      const q = document.getElementById('courseSearch').value.trim().toLowerCase();
+      const lvl = document.getElementById('courseLevelFilter').value;
+      const list = coursesData.filter(c =>
+        c.course === activeCourseTab &&
+        (!q || c.title.toLowerCase().includes(q) || c.description.toLowerCase().includes(q)) &&
+        (!lvl || c.level === lvl)
+      );
+
+      document.getElementById('coursesGrid').innerHTML = list.map(c => `
+        <div class="card">
+          <div class="row" style="justify-content:space-between;">
+            <span class="badge badge-orange">${esc(c.file_type)}</span>
+            <span class="badge badge-green">${esc(c.level)}</span>
+          </div>
+          <h3 style="margin:10px 0 6px;">${esc(c.title)}</h3>
+          <p style="font-size:13px; color:#475569; margin:0 0 10px;">${esc(c.description || 'Nyaraka ya kujisomea.')}</p>
+          <div style="font-size:12px; color:#64748B; margin-bottom:12px;">
+            Ukubwa: ${esc(c.file_size || 'Link')} | Downloads: <b>${c.downloads || 0}</b>
+          </div>
+          <button class="btn btn-success btn-block" style="margin-top:0;" onclick="downloadCourseFile(${c.id})">⬇️ Pakua Faili</button>
+        </div>
+      `).join('') || `<div class="card">Bado hakuna mafaili kwenye <b>${esc(activeCourseTab)}</b>. Admin anaweza kupakia kupitia Admin Panel.</div>`;
+    }
+
+    async function downloadCourseFile(id) {
+      const c = coursesData.find(x => x.id === id);
+      if (!c) return;
+      await sb.rpc('increment_course_download', { row_id: id });
+      c.downloads = (c.downloads || 0) + 1;
+      renderCourses();
+      window.open(c.file_url, '_blank');
+    }
+
+    // ARTICLES
+    function renderArticles() {
+      const q = document.getElementById('articleSearch').value.trim().toLowerCase();
+      const list = articlesData.filter(a => !q || a.title.toLowerCase().includes(q) || a.content.toLowerCase().includes(q));
+      document.getElementById('articlesGrid').innerHTML = list.map(a => `
+        <div class="card">
+          <span class="badge badge-green">${esc(a.category)}</span>
+          <h3 style="margin:8px 0 4px;">${esc(a.title)}</h3>
+          <p style="font-size:13px; color:#475569;">${esc(a.summary)}</p>
+          <div style="font-size:12px; color:#64748B; margin-bottom:10px;">Mwandishi: ${esc(a.author)}</div>
+          <button class="btn btn-info btn-sm" onclick="openArticleModal(${a.id})">Soma Makala Kamili</button>
+        </div>
+      `).join('') || '<div class="card">Hakuna makala iliyopatikana.</div>';
+    }
+
+    function openArticleModal(id) {
+      const a = articlesData.find(x => x.id === id);
+      if (!a) return;
+      openModal(a.title, `
+        <span class="badge badge-green">${esc(a.category)}</span>
+        <div style="font-size:12px;color:#64748B;margin:6px 0 12px;">Na: ${esc(a.author)}</div>
+        <div style="line-height:1.7; white-space:pre-line;">${esc(a.content)}</div>
+      `);
+    }
+
+    // CALCULATORS
+    function calcBmi() {
+      const w = parseFloat(document.getElementById('bmiW').value);
+      const h = parseFloat(document.getElementById('bmiH').value) / 100;
+      if (!w || !h) return showToast('Weka uzito na urefu');
+      const bmi = w / (h * h);
+      let cat = 'Uzito wa Kawaida';
+      if (bmi < 18.5) cat = 'Uzito Mdogo (Underweight)';
+      else if (bmi >= 25 && bmi < 30) cat = 'Uzito Umezidi (Overweight)';
+      else if (bmi >= 30) cat = 'Unene Uliopitiliza (Obese)';
+      document.getElementById('bmiRes').textContent = `BMI: ${bmi.toFixed(1)} kg/m² (${cat})`;
+    }
+    function calcPed() {
+      const w = parseFloat(document.getElementById('pedW').value);
+      const mg = parseFloat(document.getElementById('pedMg').value);
+      if (!w || !mg) return showToast('Jaza uzito na mg/kg');
+      document.getElementById('pedRes').textContent = `Jumla ya Dozi: ${(w * mg).toFixed(1)} mg`;
+    }
+    function calcIv() {
+      const v = parseFloat(document.getElementById('ivVol').value);
+      const m = parseFloat(document.getElementById('ivMin').value);
+      const f = parseFloat(document.getElementById('ivDrop').value);
+      if (!v || !m) return showToast('Jaza kiasi na muda');
+      document.getElementById('ivRes').textContent = `Kasi ya Matone: ${Math.round((v * f) / m)} drops/dakika`;
+    }
+    function calcEdd() {
+      const val = document.getElementById('lmpDate').value;
+      if (!val) return showToast('Chagua tarehe ya LMP');
+      const lmp = new Date(val + 'T00:00:00');
+      const edd = new Date(lmp.getTime() + 280 * 86400000);
+      const days = Math.floor((Date.now() - lmp.getTime()) / 86400000);
+      const wks = Math.floor(days / 7);
+      const rem = days % 7;
+      document.getElementById('eddRes').textContent =
+        `EDD: ${edd.toISOString().slice(0,10)} | Umri wa Mimba: Wiki ${wks} na Siku ${rem}`;
+    }
+
+    // STUDENT REQUEST
+    async function submitRequest() {
+      const sender_name = document.getElementById('reqName').value.trim();
+      const contact = document.getElementById('reqContact').value.trim();
+      const course = document.getElementById('reqCourse').value;
+      const message = document.getElementById('reqMsg').value.trim();
+      if (!sender_name || !message) return showToast('Jaza jina na ujumbe wako');
+      const { error } = await sb.from('health_requests').insert([{ sender_name, contact, course, message }]);
+      if (error) return showToast('Hitilafu: ' + error.message);
+      document.getElementById('reqName').value = '';
+      document.getElementById('reqContact').value = '';
+      document.getElementById('reqMsg').value = '';
+      showToast('Ombi lako limetumwa kikamilifu!');
+    }
+
+    // ADMIN AUTH & PANEL
+    async function checkAdminSession() {
+      const { data } = await sb.auth.getSession();
+      const loggedIn = !!data.session;
+      document.getElementById('adminLoginBox').classList.toggle('hidden', loggedIn);
+      document.getElementById('adminPanelBox').classList.toggle('hidden', !loggedIn);
+      if (loggedIn) refreshAdminLists();
+    }
+
+    async function adminLogin() {
+      const email = document.getElementById('admEmail').value.trim();
+      const password = document.getElementById('admPass').value;
+      if (!email || !password) return showToast('Jaza Email na Password');
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return showToast('Imeshindikana kuingia: ' + error.message);
+      document.getElementById('admPass').value = '';
+      showToast('Karibu Admin!');
+      checkAdminSession();
+    }
+
+    async function adminLogout() {
+      await sb.auth.signOut();
+      checkAdminSession();
+    }
+
+    function showAdminTab(tab, btn) {
+      ['upload', 'drugs', 'articles', 'requests'].forEach(t => {
+        document.getElementById('admTab-' + t).classList.add('hidden');
+      });
+      document.querySelectorAll('#adminPanelBox .pill-tab').forEach(b => b.classList.remove('active'));
+      document.getElementById('admTab-' + tab).classList.remove('hidden');
+      btn.classList.add('active');
+    }
+
+    async function refreshAdminLists() {
+      await loadPublicData();
+      const rRes = await sb.from('health_requests').select('*').order('created_at', { ascending: false });
+      requestsData = rRes.data || [];
+
+      document.getElementById('admCoursesList').innerHTML = coursesData.map(c => `
+        <div class="row" style="justify-content:space-between; padding:10px 0; border-bottom:1px solid #E2E8F0;">
+          <div><b>${esc(c.title)}</b> <small>(${esc(c.course)} | ${esc(c.level)})</small></div>
+          <button class="btn btn-danger btn-sm" onclick="deleteCourseFile(${c.id})">Futa</button>
+        </div>
+      `).join('') || '<p>Hakuna mafaili bado.</p>';
+
+      document.getElementById('admDrugsList').innerHTML = drugsData.map(d => `
+        <div class="row" style="justify-content:space-between; padding:10px 0; border-bottom:1px solid #E2E8F0;">
+          <div><b>${esc(d.name)}</b> <small>(${esc(d.drug_class)})</small></div>
+          <div class="row">
+            <button class="btn btn-primary btn-sm" onclick="editAdminDrug(${d.id})">Hariri</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteAdminDrug(${d.id})">Futa</button>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('admArticlesList').innerHTML = articlesData.map(a => `
+        <div class="row" style="justify-content:space-between; padding:10px 0; border-bottom:1px solid #E2E8F0;">
+          <div><b>${esc(a.title)}</b> <small>(${esc(a.category)})</small></div>
+          <button class="btn btn-danger btn-sm" onclick="deleteAdminArticle(${a.id})">Futa</button>
+        </div>
+      `).join('');
+
+      document.getElementById('admRequestsList').innerHTML = requestsData.map(r => `
+        <div class="card" style="margin-bottom:10px;">
+          <div class="row" style="justify-content:space-between;">
+            <b>${esc(r.sender_name)} (${esc(r.course)})</b>
+            <button class="btn btn-danger btn-sm" onclick="deleteRequest(${r.id})">Futa</button>
+          </div>
+          <div style="font-size:12px;color:#64748B;">Mawasiliano: ${esc(r.contact || '-')}</div>
+          <p style="margin:6px 0 0;">${esc(r.message)}</p>
+        </div>
+      `).join('') || '<p>Hakuna maombi mapya.</p>';
+    }
+
+    async function uploadCourseFile() {
+      const course = document.getElementById('upCourse').value;
+      const level = document.getElementById('upLevel').value;
+      const title = document.getElementById('upTitle').value.trim();
+      const description = document.getElementById('upDesc').value.trim();
+      const fileInput = document.getElementById('upFile');
+      const extUrl = document.getElementById('upExternalUrl').value.trim();
+      const file = fileInput.files[0];
+
+      if (!title) return showToast('Weka kichwa cha somo');
+      if (!file && !extUrl) return showToast('Chagua faili la kupakia au weka link');
+
+      const btn = document.getElementById('btnUploadCourse');
+      btn.disabled = true;
+      btn.textContent = 'Inapakia... Subiri';
+
+      try {
+        let file_url = extUrl;
+        let storage_path = '';
+        let file_name = title;
+        let file_type = 'LINK';
+        let file_size = 'External';
+
+        if (file) {
+          const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+          storage_path = `${Date.now()}_${cleanName}`;
+          const { error: upErr } = await sb.storage.from('msuma-files').upload(storage_path, file);
+          if (upErr) throw upErr;
+
+          const { data: urlData } = sb.storage.from('msuma-files').getPublicUrl(storage_path);
+          file_url = urlData.publicUrl;
+          file_name = file.name;
+          file_type = (file.name.split('.').pop() || 'FILE').toUpperCase();
+          file_size = file.size >= 1048576
+            ? (file.size / 1048576).toFixed(2) + ' MB'
+            : Math.max(1, Math.round(file.size / 1024)) + ' KB';
+        }
+
+        const { error: dbErr } = await sb.from('health_courses').insert([{
+          course, level, title, description, file_name, file_type, file_size, file_url, storage_path
+        }]);
+        if (dbErr) throw dbErr;
+
+        document.getElementById('upTitle').value = '';
+        document.getElementById('upDesc').value = '';
+        fileInput.value = '';
+        document.getElementById('upExternalUrl').value = '';
+        showToast('Faili limepakiwa na kuchapishwa!');
+        refreshAdminLists();
+      } catch (e) {
+        showToast('Hitilafu: ' + (e.message || e));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Pakia na Chapisha Sasa';
+      }
+    }
+
+    async function deleteCourseFile(id) {
+      const c = coursesData.find(x => x.id === id);
+      if (c && c.storage_path) {
+        await sb.storage.from('msuma-files').remove([c.storage_path]);
+      }
+      await sb.from('health_courses').delete().eq('id', id);
+      showToast('Faili limefutwa');
+      refreshAdminLists();
+    }
+
+    function editAdminDrug(id) {
+      const d = drugsData.find(x => x.id === id);
+      if (!d) return;
+      editingDrugId = id;
+      document.getElementById('admDrugFormTitle').textContent = 'Hariri Dawa: ' + d.name;
+      document.getElementById('adName').value = d.name;
+      document.getElementById('adBrands').value = d.brands;
+      document.getElementById('adClass').value = d.drug_class;
+      document.getElementById('adUses').value = d.uses;
+      document.getElementById('adDosage').value = d.dosage;
+      document.getElementById('adSide').value = d.side_effects;
+      document.getElementById('adWarn').value = d.warnings;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function clearAdminDrugForm() {
+      editingDrugId = null;
+      document.getElementById('admDrugFormTitle').textContent = 'Ongeza Taarifa ya Dawa Mpya';
+      ['adName', 'adBrands', 'adClass', 'adUses', 'adDosage', 'adSide', 'adWarn'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+    }
+
+    async function saveAdminDrug() {
+      const payload = {
+        name: document.getElementById('adName').value.trim(),
+        brands: document.getElementById('adBrands').value.trim(),
+        drug_class: document.getElementById('adClass').value.trim(),
+        uses: document.getElementById('adUses').value.trim(),
+        dosage: document.getElementById('adDosage').value.trim(),
+        side_effects: document.getElementById('adSide').value.trim(),
+        warnings: document.getElementById('adWarn').value.trim()
+      };
+      if (!payload.name) return showToast('Weka jina la dawa');
+      const res = editingDrugId
+        ? await sb.from('health_drugs').update(payload).eq('id', editingDrugId)
+        : await sb.from('health_drugs').insert([payload]);
+      if (res.error) return showToast('Hitilafu: ' + res.error.message);
+      showToast('Taarifa ya dawa imehifadhiwa!');
+      clearAdminDrugForm();
+      refreshAdminLists();
+    }
+
+    async function deleteAdminDrug(id) {
+      await sb.from('health_drugs').delete().eq('id', id);
+      showToast('Dawa imefutwa');
+      refreshAdminLists();
+    }
+
+    async function saveAdminArticle() {
+      const payload = {
+        title: document.getElementById('aaTitle').value.trim(),
+        category: document.getElementById('aaCat').value.trim() || 'Elimu ya Afya',
+        summary: document.getElementById('aaSum').value.trim(),
+        content: document.getElementById('aaBody').value.trim()
+      };
+      if (!payload.title || !payload.content) return showToast('Jaza kichwa na maudhui ya makala');
+      const { error } = await sb.from('health_articles').insert([payload]);
+      if (error) return showToast('Hitilafu: ' + error.message);
+      ['aaTitle', 'aaSum', 'aaBody'].forEach(id => document.getElementById(id).value = '');
+      showToast('Makala imechapishwa!');
+      refreshAdminLists();
+    }
+
+    async function deleteAdminArticle(id) {
+      await sb.from('health_articles').delete().eq('id', id);
+      showToast('Makala imefutwa');
+      refreshAdminLists();
+    }
+
+    async function deleteRequest(id) {
+      await sb.from('health_requests').delete().eq('id', id);
+      showToast('Ombi limefutwa');
+      refreshAdminLists();
+    }
+
+    // MODAL
+    function openModal(title, html) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('modalBg').classList.remove('hidden');
+    }
+    function closeModal() {
+      document.getElementById('modalBg').classList.add('hidden');
+    }
+
+    loadPublicData();
+  </script>
+</body>
+</html>
