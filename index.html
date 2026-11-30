@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MSUMA HEALTH INSIGHTS</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = 'https://giwemurhkqsryxakifvy.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_8Z-GL_OIHPaLR1jRTyNfZQ_0Z9n_i-Q';
+  </script>
   <style>
     :root {
       --primary: #0A4DA2;
@@ -39,18 +43,36 @@
     }
     .nav-btn:hover, .nav-btn.active { background: #FFC107; color: #083370; }
 
-    /* HERO */
+    /* HERO & TICKER */
     .hero {
       background: linear-gradient(135deg, #007A8C 0%, #0A4DA2 100%);
-      color: #fff; padding: 38px 18px; text-align: center;
+      color: #fff; padding: 34px 0 0; text-align: center;
     }
+    .hero-inner { padding: 0 18px 22px; }
     .hero h1 { margin: 0 0 10px; font-size: 28px; color: #FFC107; }
-    .hero p { margin: 0 auto 20px; max-width: 720px; color: #E2E8F0; font-size: 15px; line-height: 1.5; }
+    .hero p { margin: 0 auto 18px; max-width: 720px; color: #E2E8F0; font-size: 15px; line-height: 1.5; }
     .hero-search {
       max-width: 600px; margin: auto; display: flex; gap: 8px;
       background: #fff; padding: 6px; border-radius: 12px;
     }
     .hero-search input { border: none; flex: 1; padding: 10px; font-size: 14px; outline: none; }
+
+    .ticker-wrap {
+      background: rgba(8, 35, 84, 0.92);
+      border-top: 1px solid rgba(255,255,255,0.22);
+      border-bottom: 2px solid #FFC107;
+      overflow: hidden; white-space: nowrap; padding: 10px 0; cursor: pointer;
+    }
+    .ticker-move {
+      display: inline-block; padding-left: 100%;
+      animation: tickerScroll 24s linear infinite;
+      color: #FEF08A; font-weight: 700; font-size: 14px;
+    }
+    .ticker-wrap:hover .ticker-move { animation-play-state: paused; }
+    @keyframes tickerScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
 
     /* CONTAINER & CARDS */
     .container { max-width: 1180px; margin: 22px auto; padding: 0 16px 50px; }
@@ -161,11 +183,19 @@
   <!-- HOME PAGE -->
   <section id="page-home">
     <div class="hero">
-      <h1>MSUMA HEALTH INSIGHTS</h1>
-      <p>Chanzo chako cha kuaminika cha taarifa sahihi za dawa, miongozo ya kitabibu, na mafaili ya kusomea kwa wanafunzi wa Pharmacy, Clinical Medicine, Medical Lab na Nursing.</p>
-      <div class="hero-search">
-        <input id="globalSearchInput" placeholder="Tafuta dawa, notes za kozi, au makala..." />
-        <button class="btn btn-primary" onclick="runGlobalSearch()">🔍 Tafuta</button>
+      <div class="hero-inner">
+        <h1>MSUMA HEALTH INSIGHTS</h1>
+        <p>Chanzo chako cha kuaminika cha taarifa sahihi za dawa, miongozo ya kitabibu, na mafaili ya kusomea kwa wanafunzi wa Pharmacy, Clinical Medicine, Medical Lab na Nursing.</p>
+        <div class="hero-search">
+          <input id="globalSearchInput" placeholder="Tafuta dawa, notes za kozi, au makala..." />
+          <button class="btn btn-primary" onclick="runGlobalSearch()">🔍 Tafuta</button>
+        </div>
+      </div>
+      <!-- MAANDISHI YANAYOPITA CHINI YA SEARCH -->
+      <div id="newsTicker" class="ticker-wrap" onclick="handleTickerClick()">
+        <div id="tickerText" class="ticker-move">
+          📢 TANGAZO: STG ya 2026 imetoka! Bonyeza hapa kupakua mwongozo mpya wa matibabu na notes za kozi zote.
+        </div>
       </div>
     </div>
 
@@ -343,7 +373,7 @@
   <section id="page-admin" class="container hidden">
     <div id="adminLoginBox" class="card" style="max-width:440px; margin:20px auto;">
       <h2>🔐 Admin Login</h2>
-      <p style="color:#64748B; font-size:13px;">Ingia kwa akaunti yako ya Admin kupakia mafaili ya kozi, kuongeza dawa na makala.</p>
+      <p style="color:#64748B; font-size:13px;">Ingia kwa akaunti yako ya Admin kupakia mafaili ya kozi, kuongeza dawa, makala na matangazo.</p>
       <label>Email ya Admin</label>
       <input id="admEmail" type="email" placeholder="mkamisamson@gmail.com" />
       <label>Password</label>
@@ -359,6 +389,7 @@
 
       <div class="pill-tabs">
         <button class="pill-tab active" onclick="showAdminTab('upload', this)">📁 Pakia Faili la Kozi</button>
+        <button class="pill-tab" onclick="showAdminTab('ticker', this)">📢 Tangazo la Kutembea</button>
         <button class="pill-tab" onclick="showAdminTab('drugs', this)">💊 Ongeza / Dhibiti Dawa</button>
         <button class="pill-tab" onclick="showAdminTab('articles', this)">📰 Ongeza Makala</button>
         <button class="pill-tab" onclick="showAdminTab('requests', this)">📩 Maombi ya Wanafunzi</button>
@@ -389,17 +420,51 @@
           </div>
         </div>
         <label>Kichwa cha Somo / Moduli</label>
-        <input id="upTitle" placeholder="Mfano: Pharmacology Notes - Antibiotics (NTA 5)" />
+        <input id="upTitle" placeholder="Mfano: STG &amp; NEMLIT 2026 Edition" />
         <label>Maelezo Mafupi</label>
         <textarea id="upDesc" placeholder="Maelezo kuhusu hili faili..."></textarea>
         <label>Chagua Faili Kutoka Kwenye Simu / Kompyuta</label>
         <input id="upFile" type="file" />
-        <label>AU Weka Link ya Nje (Hiari - kama hutaki ku-upload faili)</label>
+        <label>AU Weka Link ya Nje (Hiari)</label>
         <input id="upExternalUrl" placeholder="https://drive.google.com/..." />
         <button id="btnUploadCourse" class="btn btn-success btn-block" onclick="uploadCourseFile()">Pakia na Chapisha Sasa</button>
 
         <h3 style="margin-top:24px;">Mafaili Yaliyopakiwa</h3>
         <div id="admCoursesList"></div>
+      </div>
+
+      <!-- TAB: ANNOUNCEMENT TICKER -->
+      <div id="admTab-ticker" class="card hidden">
+        <h3>Ongeza au Badilisha Tangazo Linalopita Chini ya Search</h3>
+        <label>Ujumbe wa Tangazo</label>
+        <input id="annMsg" placeholder="Mfano: 📢 TANGAZO: STG ya 2026 imetoka! Bonyeza hapa kupakua..." />
+        <div class="grid-2">
+          <div>
+            <label>Mtu akibonyeza tangazo afunguliwe Kozi ipi?</label>
+            <select id="annCourse">
+              <option>Clinical Medicine Course</option>
+              <option>Pharmacy Course</option>
+              <option>Medical Lab Course</option>
+              <option>Nursing Course</option>
+            </select>
+          </div>
+          <div>
+            <label>Ngazi / Kipengele</label>
+            <select id="annLevel">
+              <option>Guidelines &amp; SOPs</option>
+              <option>Past Papers / NACTVET</option>
+              <option>Certificate / NTA 4</option>
+              <option>Diploma I / NTA 5</option>
+              <option>Diploma II / NTA 6</option>
+            </select>
+          </div>
+        </div>
+        <label>AU Link ya Moja kwa Moja ya Faili (Hiari)</label>
+        <input id="annLink" placeholder="https://..." />
+        <button class="btn btn-success btn-block" onclick="saveAnnouncement()">Chapisha Tangazo</button>
+
+        <h3 style="margin-top:24px;">Matangazo Yanayopita Sasa</h3>
+        <div id="admAnnouncementsList"></div>
       </div>
 
       <!-- TAB: MANAGE DRUGS -->
@@ -484,15 +549,13 @@
   </footer>
 
   <script>
-    const SUPABASE_URL = 'https://giwemurhkqsryxakifvy.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_8Z-GL_OIHPaLR1jRTyNfZQ_0Z9n_i-Q';
-
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let drugsData = [];
     let coursesData = [];
     let articlesData = [];
     let requestsData = [];
+    let announcementsData = [];
     let activeCourseTab = 'Pharmacy Course';
     let editingDrugId = null;
 
@@ -521,13 +584,14 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function openCoursePage(courseName) {
+    function openCoursePage(courseName, levelName = '') {
       goPage('courses');
       const tabs = document.querySelectorAll('#courseTabs .pill-tab');
       tabs.forEach(btn => {
         btn.classList.toggle('active', btn.textContent.includes(courseName));
       });
       activeCourseTab = courseName;
+      document.getElementById('courseLevelFilter').value = levelName;
       renderCourses();
     }
 
@@ -538,15 +602,33 @@
       renderCourses();
     }
 
+    function handleTickerClick() {
+      const first = announcementsData[0];
+      if (first && first.external_link) {
+        window.open(first.external_link, '_blank');
+      } else if (first) {
+        openCoursePage(first.target_course || 'Clinical Medicine Course', first.target_level || 'Guidelines & SOPs');
+      } else {
+        openCoursePage('Clinical Medicine Course', 'Guidelines & SOPs');
+      }
+    }
+
     async function loadPublicData() {
-      const [dRes, cRes, aRes] = await Promise.all([
+      const [dRes, cRes, aRes, annRes] = await Promise.all([
         sb.from('health_drugs').select('*').order('name', { ascending: true }),
         sb.from('health_courses').select('*').order('created_at', { ascending: false }),
-        sb.from('health_articles').select('*').order('created_at', { ascending: false })
+        sb.from('health_articles').select('*').order('created_at', { ascending: false }),
+        sb.from('health_announcements').select('*').eq('is_active', true).order('id', { ascending: false })
       ]);
       drugsData = dRes.data || [];
       coursesData = cRes.data || [];
       articlesData = aRes.data || [];
+      announcementsData = annRes.data || [];
+
+      if (announcementsData.length > 0) {
+        document.getElementById('tickerText').textContent =
+          announcementsData.map(x => x.message).join('   •••   ');
+      }
 
       updateCourseCounts();
       renderHomePreviews();
@@ -661,7 +743,7 @@
           </div>
           <button class="btn btn-success btn-block" style="margin-top:0;" onclick="downloadCourseFile(${c.id})">⬇️ Pakua Faili</button>
         </div>
-      `).join('') || `<div class="card">Bado hakuna mafaili kwenye <b>${esc(activeCourseTab)}</b>. Admin anaweza kupakia kupitia Admin Panel.</div>`;
+      `).join('') || `<div class="card">Bado hakuna mafaili kwenye <b>${esc(activeCourseTab)}</b> (${esc(lvl || 'Zote')}).</div>`;
     }
 
     async function downloadCourseFile(id) {
@@ -776,7 +858,7 @@
     }
 
     function showAdminTab(tab, btn) {
-      ['upload', 'drugs', 'articles', 'requests'].forEach(t => {
+      ['upload', 'ticker', 'drugs', 'articles', 'requests'].forEach(t => {
         document.getElementById('admTab-' + t).classList.add('hidden');
       });
       document.querySelectorAll('#adminPanelBox .pill-tab').forEach(b => b.classList.remove('active'));
@@ -795,6 +877,13 @@
           <button class="btn btn-danger btn-sm" onclick="deleteCourseFile(${c.id})">Futa</button>
         </div>
       `).join('') || '<p>Hakuna mafaili bado.</p>';
+
+      document.getElementById('admAnnouncementsList').innerHTML = announcementsData.map(a => `
+        <div class="row" style="justify-content:space-between; padding:10px 0; border-bottom:1px solid #E2E8F0;">
+          <div style="flex:1;"><b>${esc(a.message)}</b><br/><small>${esc(a.target_course)} -> ${esc(a.target_level)}</small></div>
+          <button class="btn btn-danger btn-sm" onclick="deleteAnnouncement(${a.id})">Futa</button>
+        </div>
+      `).join('') || '<p>Hakuna tangazo lililohifadhiwa.</p>';
 
       document.getElementById('admDrugsList').innerHTML = drugsData.map(d => `
         <div class="row" style="justify-content:space-between; padding:10px 0; border-bottom:1px solid #E2E8F0;">
@@ -823,6 +912,28 @@
           <p style="margin:6px 0 0;">${esc(r.message)}</p>
         </div>
       `).join('') || '<p>Hakuna maombi mapya.</p>';
+    }
+
+    async function saveAnnouncement() {
+      const message = document.getElementById('annMsg').value.trim();
+      const target_course = document.getElementById('annCourse').value;
+      const target_level = document.getElementById('annLevel').value;
+      const external_link = document.getElementById('annLink').value.trim();
+      if (!message) return showToast('Andika ujumbe wa tangazo');
+      const { error } = await sb.from('health_announcements').insert([{
+        message, target_course, target_level, external_link, is_active: true
+      }]);
+      if (error) return showToast('Hitilafu: ' + error.message);
+      document.getElementById('annMsg').value = '';
+      document.getElementById('annLink').value = '';
+      showToast('Tangazo limechapishwa!');
+      refreshAdminLists();
+    }
+
+    async function deleteAnnouncement(id) {
+      await sb.from('health_announcements').delete().eq('id', id);
+      showToast('Tangazo limefutwa');
+      refreshAdminLists();
     }
 
     async function uploadCourseFile() {
